@@ -19,7 +19,11 @@ from app.core.database import close_db_pool, init_db_pool
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_db_pool()
+    try:
+        init_db_pool()
+    except Exception:
+        # Defer DB errors to request handlers (/api/health, etc.) instead of crashing ASGI startup
+        pass
     try:
         yield
     finally:

@@ -24,9 +24,10 @@ def init_db_pool() -> None:
     if _pool is None:
         _pool = ConnectionPool(
             conninfo=settings.DATABASE_URL,
-            min_size=1,
-            max_size=10,
-            kwargs={"row_factory": dict_row, "prepare_threshold": None},
+            min_size=0,
+            max_size=5,
+            timeout=10.0,
+            kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 8},
             open=True,
         )
 
@@ -49,8 +50,14 @@ def get_connection() -> Generator[psycopg.Connection, None, None]:
     if _pool is None:
         init_db_pool()
     assert _pool is not None
-    with _pool.connection() as conn:
-        yield conn
+    try:
+        with _pool.connection() as conn:
+            yield conn
+    except psycopg.Error as exc:
+        raise ServiceNotConfiguredError(
+            f"Unable to connect to PostgreSQL database: {exc}",
+            code="DATABASE_UNREACHABLE",
+        ) from exc
 
 
 def get_db() -> Generator[psycopg.Connection, None, None]:

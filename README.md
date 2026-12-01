@@ -80,7 +80,7 @@ cp .env.example .env
 
 Edit `frontend/.env`:
 ```env
-VITE_API_BASE_URL=http://localhost:8000
+VITE_API_BASE_URL=
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
@@ -111,7 +111,12 @@ npm run build
 
 ## Deployment Checklist
 
-- Deploy `backend/` to Render, Fly.io, Railway, or Cloud Run with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-- Set `CORS_ORIGINS` to your production frontend origin (e.g. `https://app.resolveai.example`).
+### Option A: Single-Project Vercel Services Deployment (Recommended)
+The repository includes a root [`vercel.json`](vercel.json) configuring `backend` (FastAPI) and `frontend` (Vite SPA) as Vercel Services under one domain, plus [`frontend/vercel.json`](frontend/vercel.json) for SPA client-side route fallbacks.
+1. Test locally with `vercel dev` from the repository root.
+2. Add environment variables in your Vercel Project Settings (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY` or `GEMINI_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`). Leave `VITE_API_BASE_URL` unset so `/api/*` requests route on the same domain.
+3. Ensure Supabase Auth **Redirect URLs** include your deployed `/login` and `/dashboard` origins.
+
+### Option B: Separate Hosting
+- Deploy `backend/` to Render, Fly.io, Railway, or Cloud Run with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` and set `CORS_ORIGINS`.
 - Deploy `frontend/` (`npm run build` -> `dist/`) to Vercel, Netlify, or Cloudflare Pages with `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`.
-- Ensure Supabase Auth **Redirect URLs** include your deployed `/login` and `/dashboard` origins.

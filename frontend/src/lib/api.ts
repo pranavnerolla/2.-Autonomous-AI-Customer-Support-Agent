@@ -18,7 +18,7 @@ import type {
   WorkspaceSettings,
 } from "../types";
 
-const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000").replace(/\/$/, "");
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "").trim().replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
@@ -65,7 +65,7 @@ async function request<T>(
     });
   } catch {
     throw new ApiError(
-      `Cannot reach backend API at ${API_BASE}. Make sure the FastAPI server is running.`,
+      `Cannot reach backend API${API_BASE ? ` at ${API_BASE}` : ""}. Make sure the FastAPI server is running.`,
       0,
       "NETWORK_ERROR"
     );

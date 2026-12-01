@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "ResolveAI API"
     ENVIRONMENT: str = "development"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    VERCEL_URL: str = ""
+    VERCEL_PROJECT_PRODUCTION_URL: str = ""
 
     # Supabase & PostgreSQL
     SUPABASE_URL: str = ""
@@ -36,7 +38,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        for host in (self.VERCEL_URL.strip(), self.VERCEL_PROJECT_PRODUCTION_URL.strip()):
+            if host:
+                url = host if host.startswith("http") else f"https://{host}"
+                if url not in origins:
+                    origins.append(url)
+        return origins
 
     @property
     def is_database_configured(self) -> bool:
